@@ -1,9 +1,11 @@
 #include "lab_m1/lab9/lab9.h"
+#include "core/engine.h"
 
 #include <vector>
 #include <string>
 #include <iostream>
 #include <cstdlib>
+#include <cmath>
 
 using namespace std;
 using namespace m1;
@@ -152,7 +154,7 @@ void Lab9::Update(float deltaTimeSeconds)
         glm::mat4 modelMatrix = glm::mat4(1);
         modelMatrix = glm::translate(modelMatrix, glm::vec3(1, 1, -3));
         modelMatrix = glm::scale(modelMatrix, glm::vec3(2));
-        RenderSimpleMesh(meshes["sphere"], shaders["LabShader"], modelMatrix, mapTextures["earth"],mapTextures["random"]);
+        RenderSimpleMesh(meshes["sphere"], shaders["LabShader"], modelMatrix, mapTextures["earth"], mapTextures["random"], true);
     }
 
     {
@@ -173,7 +175,13 @@ void Lab9::Update(float deltaTimeSeconds)
 
     {
         glm::mat4 modelMatrix = glm::mat4(1);
-        modelMatrix = glm::translate(modelMatrix, glm::vec3(0.0f, 0.5f, 0.0f));
+        const glm::vec3 quadPosition(0.0f, 0.5f, 0.0f);
+        glm::vec3 direction = GetSceneCamera()->m_transform->GetWorldPosition() - quadPosition;
+        direction.y = 0.0f;
+        const float yaw = std::atan2(direction.x, direction.z);
+
+        modelMatrix = glm::translate(modelMatrix, quadPosition);
+        modelMatrix = glm::rotate(modelMatrix, yaw, glm::vec3(0.0f, 1.0f, 0.0f));
         modelMatrix = glm::scale(modelMatrix, glm::vec3(0.5f));
         RenderSimpleMesh(meshes["square"], shaders["LabShader"], modelMatrix, mapTextures["grass"]);
     }
@@ -193,7 +201,7 @@ void Lab9::FrameEnd()
 }
 
 
-void Lab9::RenderSimpleMesh(Mesh *mesh, Shader *shader, const glm::mat4 & modelMatrix, Texture2D* texture1, Texture2D* texture2)
+void Lab9::RenderSimpleMesh(Mesh *mesh, Shader *shader, const glm::mat4 & modelMatrix, Texture2D* texture1, Texture2D* texture2, bool isEarth)
 {
     if (!mesh || !shader || !shader->GetProgramID())
         return;
@@ -218,6 +226,8 @@ void Lab9::RenderSimpleMesh(Mesh *mesh, Shader *shader, const glm::mat4 & modelM
     glUniform1i(glGetUniformLocation(shader->program, "texture_1"), 0);
     glUniform1i(glGetUniformLocation(shader->program, "texture_2"), 1);
     glUniform1i(glGetUniformLocation(shader->program, "use_texture2"), texture2 ? 1 : 0);
+    glUniform1f(glGetUniformLocation(shader->program, "time"), (float)(Engine::GetElapsedTime()));
+    glUniform1i(glGetUniformLocation(shader->program, "is_earth"), isEarth ? 1 : 0);
 
     if (texture1)
     {

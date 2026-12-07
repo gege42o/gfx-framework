@@ -7,6 +7,8 @@ in vec2 texcoord;
 uniform sampler2D texture_1;
 uniform sampler2D texture_2;
 uniform int use_texture2;
+uniform float time;
+uniform int is_earth;
 
 // Output
 layout(location = 0) out vec4 out_color;
@@ -22,7 +24,8 @@ void main()
 
     if (use_texture2 == 1)
     {
-        color = mix(color, texture(texture_2, texcoord), 0.5f);
+        float mixFactor = 0.5f + 0.5f * sin(time) * float(is_earth);
+        color = mix(color, texture(texture_2, texcoord), mixFactor);
     }
 
     out_color = color;
